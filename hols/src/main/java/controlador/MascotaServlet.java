@@ -5,55 +5,74 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import modelo.Mascota;
+import modelo.MascotaDAO;
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.PreparedStatement;
-/**
- * Servlet implementation class MascotaServlet
- */
+//Implementacion del servlet adaptado a la clase MascotaServlet
+
 @WebServlet("/MascotaServlet")
 public class MascotaServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-    /**
-     * @see HttpServlet#HttpServlet()
-     */
+    private MascotaDAO dao;
+    Mascota m = new Mascota();
+
     public MascotaServlet() {
         super();
-
+        dao = new MascotaDAO();
     }
 @Override
 protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 	response.setContentType("text/html");
-    PrintWriter lector = response.getWriter();
-    // 1. Obtener parámetros del formulario
-    String nombre = request.getParameter("nombre");
-    String tipo = request.getParameter("tipo");
-    String genero = request.getParameter("genero");
-    String raza = request.getParameter("raza");
-    String codigo = request.getParameter("codigo");
-    String sql = "insert into tblmascota(nombre, tipo, genero, raza, codigo) values (?, ?, ?, ?, ?)";
-    try {
-	    Conexion conector = new Conexion();
-		PreparedStatement pst = conector.conectarBD().prepareStatement(sql);
-		pst.setString(1, nombre);
-		pst.setString(2, tipo);
-		pst.setString(3, genero);
-		pst.setString(4, raza);
-		pst.setString(5, codigo);
-		int filas = pst.executeUpdate();
-		if (filas > 0) {
-			response.sendRedirect("/hols/mascotas.jsp");
-		} else {
-			response.getWriter().println("Problema al agregar la mascota");
-		}
-	} catch (Exception e) {
-		lector.print("Posible error: "+e.getMessage());
-	}
+    String action = request.getParameter("accion");
+    //condicional para que las acciones CRUD tengan valor a listar
+    if (action == null) action = "listar";
+    switch (action) {
+    case "agregar":
+        request.getRequestDispatcher("mascotas/mascota.jsp").forward(request, response);
+        break;
+
+    case "listar":
+        request.setAttribute("lista", dao.listaMascotas());
+        request.getRequestDispatcher("mascotas/lecturaMascota.jsp").forward(request, response);
+        break;
+
+    case "editar":
+    	 int idMascota = Integer.parseInt(request.getParameter("id"));
+         request.setAttribute("id", idMascota);
+         request.getRequestDispatcher("mascotas/actualizarMascota.jsp").forward(request, response);
+        break;
+        
+    case "eliminar":
+        int idBorrar = Integer.parseInt(request.getParameter("id"));
+        dao.delete(idBorrar);
+        response.sendRedirect("MascotaServlet?accion=listar");
+        break;
+    default:
+        response.sendRedirect("MascotaServlet?accion=listar");
 }
-	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
-	 */
+}
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		doPost(request, response);
+	        String action = request.getParameter("accion");
+
+	        if ("guardar".equals(action)) {
+	            m.setNombre(request.getParameter("nombre"));
+	            m.setTipo(request.getParameter("tipo"));
+	            m.setGenero(request.getParameter("genero"));
+	            m.setRaza(request.getParameter("raza"));
+	            m.setCodigo(Integer.parseInt(request.getParameter("codigo")));
+	            dao.create(m);
+	            response.sendRedirect("MascotaServlet?accion=listar");
+	        }
+
+	        if ("actualizar".equals(action)) {
+	            m.setId(Integer.parseInt(request.getParameter("id")));
+	            m.setNombre(request.getParameter("nombre"));
+	            m.setTipo(request.getParameter("tipo"));
+	            m.setGenero(request.getParameter("genero"));
+	            m.setRaza(request.getParameter("raza"));
+	            m.setCodigo(Integer.parseInt(request.getParameter("codigo")));
+	            dao.update(m);
+	            response.sendRedirect("MascotaServlet?accion=listar");
+	        }
 	}
 }

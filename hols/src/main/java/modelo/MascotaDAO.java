@@ -4,64 +4,19 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-
 import controlador.Conexion;
+
 public class MascotaDAO {
-	private int id;
-	private String nombre;
-	private String tipo;
-	private String genero;
-	private String raza;
-	private int codigo;
-    Conexion conector = new Conexion();
-	Connection conexionBD = null;
-	PreparedStatement pst = null; //preparar la transaccion
-	public int getId() {
-		return id;
-	}
-	public void setId(int id) {
-		this.id = id;
-	}
-	public String getNombre() {
-		return nombre;
-	}
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-	public String getTipo() {
-		return tipo;
-	}
-	public void setTipo(String tipo) {
-		this.tipo = tipo;
-	}
-	public String getGenero() {
-		return genero;
-	}
-	public void setGenero(String genero) {
-		this.genero = genero;
-	}
-	public String getRaza() {
-		return raza;
-	}
-	public void setRaza(String raza) {
-		this.raza = raza;
-	}
-	public int getCodigo() {
-		return codigo;
-	}
-	public void setCodigo(int codigo) {
-		this.codigo = codigo;
-	}
-		@Override
-	public String toString() {
-		return "MascotaDAO [id=" + id + ", nombre=" + nombre + ", tipo=" + tipo + ", genero=" + genero + ", raza="
-		+ raza + ", codigo=" + codigo + "]";
-	}
+	Conexion conector = new Conexion();
+		Connection conexionBD = null;
+		PreparedStatement pst = null; //preparar la transaccion
+		public MascotaDAO() {
+			conexionBD = conector.conectarBD();
+		}
 		public List<MascotaDAO> listaMascotas() {
 			List<MascotaDAO> lista = new ArrayList<MascotaDAO>();
-		     MascotaDAO m = new MascotaDAO();
 			try {
-				conexionBD = conector.conectarBD();
+			     Mascota m = new Mascota();
 				String script = "select * from tblmascota";
 				pst = conexionBD.prepareStatement(script);
 				ResultSet rs = pst.executeQuery();
@@ -72,17 +27,16 @@ public class MascotaDAO {
 			     m.setGenero(rs.getString("genero"));
 			     m.setRaza(rs.getString("raza"));
 			     m.setCodigo(rs.getInt("codigo"));
-			     lista.add(m);
+			     lista.add(0, null);
 			        }
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			return lista;
 		}
-		public void create(MascotaDAO dao) {
+		public void create(Mascota dao) {
 			String script = "INSERT INTO tblmascota(nombre, tipo, genero, raza, codigo) VALUES (?, ?, ?, ?, ?)";
 			try {
-				conexionBD = conector.conectarBD();
 				pst = conexionBD.prepareStatement(script);
 				pst.setString(1, dao.getNombre());
 				pst.setString(2, dao.getTipo());
@@ -97,19 +51,17 @@ public class MascotaDAO {
 		public void delete(int idmascota) {
 			String script = "delete from tblmascota where id = ?";
 			try {
-				conexionBD = conector.conectarBD();
 				pst = conexionBD.prepareStatement(script);
 				pst.setInt(1, idmascota);
-					pst.executeUpdate();
+				pst.executeUpdate();
 			} catch (Exception errorconexion) {
 				errorconexion.printStackTrace();
 			}
 		}
-		public void read(int idmascota) {
-			MascotaDAO user = new MascotaDAO();
+		public Mascota read(int idmascota) {
+			Mascota user = new Mascota();
 			String script = "SELECT * FROM tblmascota where id = ?";
 			try {
-				conexionBD = conector.conectarBD();
 				pst = conexionBD.prepareStatement(script);
 				pst.setInt(1, idmascota);
 				ResultSet rs = pst.executeQuery();
@@ -124,11 +76,11 @@ public class MascotaDAO {
 			catch (Exception errorconexion) {
 				errorconexion.printStackTrace();
 			}
+			return user;
 	}
-		public void update(MascotaDAO dao) {
+		public void update(Mascota dao) {
 			String script = "UPDATE tblmascota set nombre = ?, tipo = ?, genero = ?, raza = ?, codigo = ? where idmascota = ?";
 			try {
-				conexionBD = conector.conectarBD();
 				pst = conexionBD.prepareStatement(script);
 				pst.setString(1, dao.getNombre());
 				pst.setString(2, dao.getTipo());
